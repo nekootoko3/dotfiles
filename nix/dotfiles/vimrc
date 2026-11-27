@@ -1,77 +1,147 @@
-syntax on
-set number
-set showmatch
-set confirm
+" Lightweight Vim config for quick edits (commit messages, config files).
+" No external plugins: only packages bundled with Vim 9.1.
+
+set nocompatible
+set encoding=utf-8
+scriptencoding utf-8
+set fileencodings=ucs-bom,utf-8,iso-2022-jp,euc-jp,cp932
+set fileformats=unix,dos,mac
+
+" --------------------------------
+" Bundled packages
+" --------------------------------
+packadd! matchit
+silent! packadd! editorconfig
+silent! packadd! comment        " gcc / gc{motion} to toggle comments
+
+filetype plugin indent on
+syntax enable
+
+" --------------------------------
+" Files: swap / backup / undo under ~/.vim/state
+" --------------------------------
+let s:state = expand('~/.vim/state')
+for s:dir in ['swap', 'backup', 'undo']
+  if !isdirectory(s:state . '/' . s:dir)
+    call mkdir(s:state . '/' . s:dir, 'p', 0700)
+  endif
+endfor
+let &directory = s:state . '/swap//'
+let &backupdir = s:state . '/backup//'
+let &undodir   = s:state . '/undo//'
+set undofile
+set nobackup nowritebackup
+set viminfofile=~/.vim/state/viminfo
+set autoread
 set hidden
-set nobackup
-set hlsearch
-set incsearch
-set ignorecase
-set smartcase
-set tabstop=4
-set shiftwidth=4
-set autoindent
-set smartindent
-set expandtab
+set confirm
+
+" --------------------------------
+" UI
+" --------------------------------
+set number
+set relativenumber
+set cursorline
+set showmatch matchtime=1
 set laststatus=2
-set directory=~/.vim/tmp
+set showcmd
+set ruler
+set wildmenu wildmode=longest:full,full
+set wildoptions=pum
+set scrolloff=5 sidescrolloff=5
+set list listchars=tab:»\ ,trail:·,nbsp:␣,extends:›,precedes:‹
+set signcolumn=number
+set shortmess-=S                " show search count [n/m]
+set belloff=all
+set mouse=a
+set ttimeoutlen=10
+set updatetime=300
+set splitbelow splitright
+set display=lastline
+set termguicolors
+set background=dark
+silent! colorscheme habamax
+
+" --------------------------------
+" Editing
+" --------------------------------
+set tabstop=4 shiftwidth=4 softtabstop=-1
+set expandtab smarttab
+set autoindent smartindent
+set backspace=indent,eol,start
+set nrformats-=octal
+set formatoptions+=jmB
+set virtualedit=block
+if has('clipboard')
+  set clipboard=unnamed
+endif
+
+" --------------------------------
+" Search
+" --------------------------------
+set hlsearch incsearch
+set ignorecase smartcase
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case
+  set grepformat=%f:%l:%c:%m
+endif
+
+" --------------------------------
+" Keymaps
+" --------------------------------
+let mapleader = "\<Space>"
 
 noremap H ^
 noremap L $
+nnoremap Y y$
+nnoremap j gj
+nnoremap k gk
+nnoremap gj j
+nnoremap gk k
 
-call plug#begin()
-" Go "
-Plug 'fatih/vim-go', { 'do': ':GoInstallBinaries' }
+" Clear search highlight
+nnoremap <silent> <Esc><Esc> :<C-u>nohlsearch<CR>
+" Keep the match centered
+nnoremap n nzz
+nnoremap N Nzz
+" Keep selection after indenting
+xnoremap < <gv
+xnoremap > >gv
 
-" Markdown "
-" Plug 'godlygeek/tabular'
-" Plug 'plasticboy/vim-markdown'
+nnoremap <Leader>w :<C-u>write<CR>
+nnoremap <Leader>q :<C-u>quit<CR>
+nnoremap <Leader>e :<C-u>Explore<CR>
+nnoremap <Leader>b :<C-u>ls<CR>:b<Space>
 
-" Static Analysis "
-Plug 'scrooloose/syntastic'
+" %% expands to the current file's directory on the command line
+cnoremap <expr> %% getcmdtype() == ':' ? expand('%:h') . '/' : '%%'
 
-" reference "
-Plug 'thinca/vim-ref'
-Plug 'yuku-t/vim-ref-ri'
-
-" ctags "
-" Plug 'szw/vim-tags'
-
-" insert end automatically "
-" Plug 'tpope/vim-endwise'
-
-" Type Script "
-Plug 'leafgarland/typescript-vim'
-
-" vim surround "
-Plug 'trope/vim-surround'
-
-call plug#end()
-
-" -------------------------------
-" Rsense
-" -------------------------------
-let g:rsenseUseOmniFunc = 1
+" Save with sudo
+command! W execute 'silent write !sudo tee % >/dev/null' | edit!
 
 " --------------------------------
-" rubocop
+" netrw
 " --------------------------------
-" syntastic_mode_mapをactiveにするとバッファ保存時にsyntasticが走る
-" active_filetypesに、保存時にsyntasticを走らせるファイルタイプを指定する
-" let g:syntastic_mode_map = { 'mode': 'passive', 'active_filetypes': ['ruby'] }
-" let g:syntastic_ruby_checkers = ['rubocop']
-
-" --------------------------------
-" go
-" --------------------------------
-
-let g:go_fmt_command = "goimports"
-
-filetype plugin indent on
-
-set directory=~/.vim/tmp
-
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+let g:netrw_home = s:state
 
 " --------------------------------
-" go
+" Filetype specifics
 " --------------------------------
+augroup vimrc
+  autocmd!
+  " Restore last cursor position
+  autocmd BufReadPost *
+        \ if line("'\"") >= 1 && line("'\"") <= line('$') && &filetype !~# 'commit'
+        \ | execute 'normal! g`"' | endif
+  autocmd FileType ruby,javascript,typescript,typescriptreact,json,yaml,vim,nix,sh,zsh,html,css
+        \ setlocal tabstop=2 shiftwidth=2
+  autocmd FileType go,make setlocal noexpandtab
+  autocmd FileType gitcommit setlocal spell spelllang=en_us,cjk textwidth=72 colorcolumn=+1
+  autocmd FileType markdown setlocal wrap linebreak
+  " Open quickfix after :grep / :make
+  autocmd QuickFixCmdPost [^l]* cwindow
+  autocmd QuickFixCmdPost l* lwindow
+  autocmd FocusGained,BufEnter * silent! checktime
+augroup END

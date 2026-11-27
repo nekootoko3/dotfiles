@@ -21,7 +21,6 @@ assert lib.assertMsg (username != "" && username != "root" && lib.hasPrefix "/" 
   home.file.".vimrc".source = ./dotfiles/vimrc;
   xdg.configFile."git/config".source = ./dotfiles/gitconfig;
   home.file.".tmux.conf".source = ./dotfiles/tmux.conf;
-  home.file.".vim/autoload/plug.vim".source = ./dotfiles/plug.vim;
 
   home.packages = with pkgs; [
     (python312.withPackages (ps: [ ps.numpy ps.pip ]))
