@@ -49,5 +49,9 @@
   "tmux",
   "vim",
   "wget",
-  "mise"
+  "mise",
+  "claude-code",
+  "docker",
+  "codex",
+  "xxhash"
 ]

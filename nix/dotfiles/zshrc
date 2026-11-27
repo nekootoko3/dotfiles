@@ -71,7 +71,7 @@ export PATH="$HOME/ghq/bin:$PATH"
 function peco-src () {
   local selected_dir=$(ghq list -p | peco --query "$LBUFFER")
   if [ -n "$selected_dir" ]; then
-    BUFFER="cursor ${selected_dir}"
+    BUFFER="cd ${selected_dir}"
     zle accept-line
   fi
   zle clear-screen
