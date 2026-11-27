@@ -53,15 +53,19 @@ Git の名前・メール・仕事用 includeIf は書き込み可能な ~/.gitc
 新端末では git config --global user.name と user.email を設定する。
 ~/.zshrc.local や認証情報は端末ごとに復元する。
 初回の対話シェルでは Antigen がネットワークからプラグインを取得する。
-Vim のプラグインは :PlugInstall で取得する。これらのプラグインの版は flake.lock の対象外。
-Vim のスワップディレクトリは mkdir -p ~/.vim/tmp で作成できる。
+Antigen のプラグインの版は flake.lock の対象外。
+Vim は外部プラグインを使わない。スワップ・アンドゥは ~/.vim/state/ に自動作成される。
 Cursor の settings.json、VS Code、Karabiner は[アプリ設定の復元手順](../README.md#アプリ設定の同期)を使う。
 
 ## 更新
 
 普段は `macenv update cli` または `macenv update gui` を使う。
-CLI の初回更新では、Nixpkgs のコミット指定を nixpkgs-26.05-darwin に変更し、
-正確な版は flake.lock で固定する。GUI の更新は管理者認証が必要。
+Nixpkgs は nixpkgs-unstable、home-manager と nix-darwin は master を追う。
+`macenv update cli` は nixpkgs・home-manager・nix-darwin を更新し、正確な版は flake.lock で固定する。
+nix-darwin 側の変更は次の `macenv apply gui` で反映される。GUI の更新は管理者認証が必要。
+
+unstable の Rust ビルドフックはシステムのライブラリ利用を強制するため、
+mise の overlay で aws-lc と zstd を buildInputs に追加している。
 
 mise 本体は公式リリースに固定している。更新するには `flake.nix` の
 `github:jdx/mise/v…` を希望のタグに変更し、`macenv apply cli` を実行する。
@@ -79,8 +83,7 @@ DARWIN_USER="$(id -un)" DARWIN_HOME="$HOME" nix --extra-experimental-features 'n
 
 その後、通常の反映を行う。onActivation.upgrade=true のため GUI 更新も実行する。
 Homebrew の独立した autoUpdate は無効、cleanup=none のため未宣言パッケージを自動削除しない。
-Nixpkgs がコミット指定の間は別途URLを見直す。home.stateVersion と system.stateVersion は
-通常の更新に合わせて変更しない。
+home.stateVersion と system.stateVersion は通常の更新に合わせて変更しない。
 
 BetterTouchTool 4.397、CleanShot X 4.7.8、Dash 8.2.0 はライセンス保全のため
 homebrew-tap/Casks の簡潔な定義で版を維持する。更新時は利用可能なライセンスを確認し、

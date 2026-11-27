@@ -73,16 +73,12 @@ def update_packages(kind):
         for path, content in original.items():
             write_file(path, content)
 
-    # Track compatible stable releases, retaining exact revisions in flake.lock.
+    # Track nixpkgs-unstable, retaining exact revisions in flake.lock.
+    # nix-darwin follows nixpkgs, so keep it in step; the system picks it up
+    # on the next `macenv apply gui`.
     inputs = ["homebrew-core", "homebrew-cask"]
     if kind == "cli":
-        flake = paths[0].read_text()
-        flake = re.sub(
-            r'(nixpkgs.url = "github:NixOS/nixpkgs/)[0-9a-f]{40}(")',
-            r'\g<1>nixpkgs-26.05-darwin\2', flake,
-        )
-        write_file(paths[0], flake.encode())
-        inputs = ["nixpkgs", "home-manager"]
+        inputs = ["nixpkgs", "home-manager", "nix-darwin"]
     try:
         run("nix", "flake", "update", *inputs, cwd=NIX_DIR,
             env=dict(os.environ, NIX_CONFIG=NIX_CONFIG))

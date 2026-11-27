@@ -38,8 +38,8 @@ macenv update cli
 macenv update gui
 ```
 
-CLI は言語ランタイムを含む共通パッケージを 26.05 系列内で更新します。
-初回実行時は Nixpkgs のコミット指定を 26.05 の追従指定に変更し、正確な版を flake.lock に保存します。
+CLI は言語ランタイムを含む共通パッケージを nixpkgs-unstable の最新に更新し、正確な版を flake.lock に保存します。
+unstable のため、更新でパッケージのビルドが壊れることがあります。
 GUI は配布定義を更新して宣言済み Cask を反映します。対象アプリを終了して実行してください。
 BetterTouchTool・CleanShot X・Dash は個別の版固定を維持します。
 更新後は動作を確認し、flake.nix と flake.lock の差分を Git に保存します。

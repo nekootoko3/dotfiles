@@ -3,19 +3,19 @@
 
   inputs = {
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = { url = "github:Homebrew/homebrew-core"; flake = false; };
     homebrew-cask = { url = "github:Homebrew/homebrew-cask"; flake = false; };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     mise = {
       url = "github:jdx/mise/v2026.11.10";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -30,14 +30,12 @@
         system = "aarch64-darwin";
         overlays = [
           inputs.mise.overlay
-          (_final: prev: {
-            # Pin Claude Code while the stable Nixpkgs branch is behind.
-            claude-code = prev.claude-code.override {
-              manifest = {
-                version = "2.1.329";
-                platforms.darwin-arm64.checksum = "8c1729568b19cdadedd0a978bf692f9f279ef554c8a333c4e132b94fd8725550";
-              };
-            };
+          (final: prev: {
+            # nixpkgs' cargo hook forces system aws-lc and zstd for the -sys
+            # crates, so mise needs them as build inputs.
+            mise = prev.mise.overrideAttrs (old: {
+              buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc final.zstd ];
+            });
           })
         ];
         config.allowUnfree = true;
